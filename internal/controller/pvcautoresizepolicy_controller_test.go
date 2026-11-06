@@ -23,6 +23,7 @@ import (
 	. "github.com/onsi/gomega"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/tools/events"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -68,7 +69,7 @@ var _ = Describe("PVCAutoResizePolicy Controller", func() {
 
 		It("should trigger the runner on reconcile", func() {
 			By("Reconciling the created resource")
-			resizer := NewRunner(k8sClient, 0, false)
+			resizer := NewRunner(k8sClient, 0, false, "test-namespace", events.NewFakeRecorder(10))
 			controllerReconciler := &PVCAutoResizePolicyReconciler{
 				Client: k8sClient,
 				Scheme: k8sClient.Scheme(),
