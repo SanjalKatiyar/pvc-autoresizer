@@ -21,12 +21,13 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"k8s.io/client-go/tools/events"
 )
 
 var _ = Describe("Runner", func() {
 	Describe("Trigger", func() {
 		It("never blocks, even when called repeatedly", func() {
-			r := NewRunner(k8sClient, time.Hour, false)
+			r := NewRunner(k8sClient, time.Hour, false, "test-namespace", events.NewFakeRecorder(10))
 
 			done := make(chan struct{})
 			go func() {
@@ -44,7 +45,7 @@ var _ = Describe("Runner", func() {
 		})
 
 		It("coalesces multiple calls into a single pending signal", func() {
-			r := NewRunner(k8sClient, time.Hour, false)
+			r := NewRunner(k8sClient, time.Hour, false, "test-namespace", events.NewFakeRecorder(10))
 			Expect(r.trigger).To(BeEmpty())
 
 			r.Trigger()

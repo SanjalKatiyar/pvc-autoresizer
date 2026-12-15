@@ -114,14 +114,36 @@ type ExpansionThresholds struct {
 
 // PVCAutoResizePolicyStatus defines the observed state of PVCAutoResizePolicy.
 type PVCAutoResizePolicyStatus struct {
-	// MatchedPVCsCount represents total count of the PVC(s) targeted by the policy.
+	// Conditions represent the latest available observations of the policy state.
 	// +optional
-	MatchedPVCsCount int32 `json:"matchedPVCsCount,omitempty"`
+	// +listType=map
+	// +listMapKey=type
+	Conditions []metav1.Condition `json:"conditions,omitempty"`
 
-	// Phase indicates the policy state (e.g. Ready, Suspended, Duplicate).
+	// MatchedPVCsCount is the count of PVCs matched and owned by this policy.
 	// +optional
-	// +kubebuilder:validation:Enum=Ready;Suspended;Duplicate
+	MatchedPVCsCount int32 `json:"matchedPVCsCount"`
+
+	// MaxCapacityReachedPVCsCount is the count of PVCs that have reached their maximum capacity limit.
+	// +optional
+	MaxCapacityReachedPVCsCount int32 `json:"maxCapacityReachedPVCsCount"`
+
+	// ErrorPVCsCount is the count of PVCs that encountered errors during resize.
+	// +optional
+	ErrorPVCsCount int32 `json:"errorPVCsCount"`
+
+	// Phase indicates the policy state (e.g. Ready, Suspended, Duplicate, Error).
+	// +optional
+	// +kubebuilder:validation:Enum=Ready;Suspended;Duplicate;Error
 	Phase string `json:"phase,omitempty"`
+
+	// LastReconcileTime is the timestamp of the last completed reconciliation pass.
+	// +optional
+	LastReconcileTime *metav1.Time `json:"lastReconcileTime,omitempty"`
+
+	// ObservedGeneration is the most recent generation observed by the controller.
+	// +optional
+	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
 }
 
 // +kubebuilder:object:root=true
